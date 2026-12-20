@@ -20,8 +20,9 @@ Canonical identitet, målgrupp, ansvar och avgränsningar finns i `docs/canonica
 ## Aktiva runtimes
 
 - Chat ZIP
-- Custom GPT
 - Claude Projects
+- Claude Skills
+- Claude Plugin (hostberoende)
 - OpenCode
 - OpenAI Plugin – skills-first och host-dependent/reduced parity
 
@@ -165,11 +166,11 @@ Kärninstruktionen finns i `runtime/canonical-instructions.md` och dess direkta 
 
 ## Chat ZIP-runtime
 
-Chat-distribution byggs med `scripts/build_chat_runtime_zip.py` och valideras med `scripts/validate_chat_runtime_zip.py`.
+Alla sex aktiva distributioner byggs med `scripts/build_distributions.py` och valideras med `scripts/validate_distributions.py` från GPT Byggaren 1.7.0.
 
-## Custom GPT-kompilering
+## Historisk Custom GPT-kompilering
 
-Byggs med `scripts/build_custom_gpt_distribution.py` och valideras med `scripts/validate_custom_gpt_distribution.py`.
+Custom GPT är inte längre ett aktivt byggmål; historiska filer finns kvar för spårbarhet.
 
 ## Instruction-adherence evals
 
@@ -189,15 +190,15 @@ See `evals/e2e/docker-coolify/` and `scripts/run_e2e_docker_coolify_eval.py`.
 
 ## Runtime parity
 
-Validated by `scripts/validate_runtime_parity.py`.
+Den kanoniska distributionsvalideringen och `scripts/verify_skill_packages.py` kontrollerar struktur och Skill-paritet. Den äldre `scripts/validate_runtime_parity.py` avser historiska paketformat. Funktionell hostparitet är inte verifierad.
 
 ## System Builder project CI
 
-Canonical CI entrypoint: `scripts/ci-project.sh`. GitHub workflow: `.github/workflows/ci.yml`.
+Canonical CI entrypoint: `scripts/ci-migrated.sh`. GitHub workflow: `.github/workflows/ci.yml`.
 
 ## GitHub Release build
 
-Release-build: `.github/workflows/release.yml` + `scripts/build_release.sh`; taggen styr versionen.
+Release-build: `.github/workflows/release.yml` + `scripts/ci-migrated.sh`; taggen styr versionen.
 
 ## Final release readiness
 

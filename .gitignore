@@ -1,5 +1,6 @@
 # Generated distributions
-/dist/
+dist/
+build/
 
 # Python
 __pycache__/

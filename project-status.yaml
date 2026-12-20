@@ -4,10 +4,10 @@ project:
   name: System Builder
 plan:
   path: docs/development-plan.md
-  total_steps: 75
+  total_steps: 76
 progress:
   current_phase: change
-  current_step: 75
+  current_step: 76
   last_completed_step: 75
   completed_steps:
   - 1
@@ -78,18 +78,11 @@ progress:
   - 66
   - 67
   - 68
-
   - 69
-
   - 70
-
   - 71
-
-
   - 72
-
   - 73
-
   - 74
   - 75
   completed_step_ids:
@@ -161,18 +154,11 @@ progress:
   - SB-66
   - SB-67
   - SB-68
-
   - SB-69
-
   - SB-70
-
   - SB-71
-
-
   - SB-72
-
   - SB-73
-
   - SB-74
   - SB-75
   skipped_steps: []
@@ -201,11 +187,14 @@ progress:
 state:
   overall: pass
   blocking_issues: []
-  warnings: []
+  warnings:
+  - SB-76 local structural verification only; GitHub CI and host runtime acceptance
+    pending.
 next_step:
-  recommended: review
-  title: Review and merge PR #14
-  reason: SB-75 passed full System Builder CI run 37727138092 on implementation revision 12feba26fc113d4199d1adb3ef541a8a1bd8ded2; capability-aware execution series is complete.
+  recommended: validation
+  title: Verify migration PR and Claude host
+  reason: Local canonical six-target build and checks pass; host acceptance and GitHub
+    CI are pending.
 resume:
   supported: true
   required_files:
@@ -664,6 +653,12 @@ validation:
   - sb49_four_runtime_readiness_pass
   - sb49_openai_plugin_decision_explicit
   - sb49_no_blockers
+  - sb76_engine_1_7_0_selftest_pass
+  - sb76_six_runtime_build_and_validation_pass
+  - sb76_generated_delivery_pass
+  - sb76_canonical_lint_pass
+  - sb76_plugin_skill_parity_pass
+  - sb76_18_unit_tests_pass
 hygiene:
   last_result: pass
   findings: []
