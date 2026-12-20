@@ -8,6 +8,7 @@ active_targets:
 - claude_skills
 - opencode
 - plugin
+- claude_plugin
 builder: scripts/build_distributions.py
 validator: scripts/validate_distributions.py
 hygiene:

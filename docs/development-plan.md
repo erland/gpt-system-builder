@@ -1970,3 +1970,7 @@ Minst:
 - ingen unrun verification rapporteras PASS,
 - alla aktiva runtime-distributioner behåller canonical invariants.
 
+
+## SB-76 – GPT Byggaren 1.7.0 och Claude Plugin
+
+Migrera distributionskontraktet utan ändring av System Builders canonical beteende. Bygg och verifiera alla sex aktiva paket och komplett projekt-ZIP, synkronisera runtime-registry och CI, behåll äldre projektspecifika verifierare som historik. Lokal strukturell verifiering är genomförd; GitHub CI och Claude-hosttest återstår innan releasebeslut.

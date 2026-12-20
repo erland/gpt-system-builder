@@ -3,7 +3,8 @@ project:
   id: system-builder
   name: System Builder
   language: sv
-  description: Assistent för stegvis systemutveckling med CREATE, CHANGE, IMPROVE, ZIP och GitHub.
+  description: Assistent för stegvis systemutveckling med CREATE, CHANGE, IMPROVE,
+    ZIP och GitHub.
 development:
   plan: docs/development-plan.md
   status: project-status.yaml
@@ -150,7 +151,8 @@ runtime:
       definitions:
       - id: gpt-project-workflow
         name: gpt-project-workflow
-        description: Planera, återuppta och fortsätt ett GPT Byggaren-projekt utifrån faktisk projektstatus.
+        description: Planera, återuppta och fortsätt ett GPT Byggaren-projekt utifrån
+          faktisk projektstatus.
         references:
         - docs/dynamic-planning.md
         - docs/resume-flow.md
@@ -187,7 +189,8 @@ runtime:
       knowledge_max_files: 20
     notes:
     - Platform limits are configuration values and must be easy to update.
-    - Custom GPT and Chat ZIP are peer distribution targets derived from the same canonical contract.
+    - Custom GPT and Chat ZIP are peer distribution targets derived from the same
+      canonical contract.
     schema: schemas/custom-gpt-compilation.schema.json
     policy: src/runtime-policy/custom-gpt-compilation-policy.md
     model: MIGRATION.md
@@ -217,6 +220,13 @@ runtime:
       block_on_instruction_limit: true
       block_on_knowledge_limit: true
       block_on_misleading_core_functionality: true
+  claude_plugin:
+    enabled: true
+    role: peer_distribution
+    mode: claude_plugin
+    templates:
+      readme: templates/README.claude-plugin.md.tpl
+    schema: schemas/claude-plugin-runtime.schema.json
 skills:
   contract_version: 1
   schema: schemas/skill-contract.schema.json
@@ -327,7 +337,8 @@ tools:
   - id: validate-model-robustness
     type: script
     requirement: required
-    purpose: Validera explicit workflow-state, operativ kärna och korskontrakt som minskar beroendet av stark modellorkestrering.
+    purpose: Validera explicit workflow-state, operativ kärna och korskontrakt som
+      minskar beroendet av stark modellorkestrering.
     script: scripts/validate_model_robustness.py
     deterministic: true
     mutates_workspace: false
@@ -354,7 +365,8 @@ tools:
   - id: project-hygiene
     type: script
     requirement: required
-    purpose: Kontrollera och vid uttryckligt fix-läge städa säkra genererade eller temporära projektfiler.
+    purpose: Kontrollera och vid uttryckligt fix-läge städa säkra genererade eller
+      temporära projektfiler.
     script: scripts/project_hygiene.py
     deterministic: true
     mutates_workspace: true
@@ -437,6 +449,7 @@ build:
   build_opencode_zip: true
   build_plugin_zip: true
   direct_downloads_without_github: true
+  build_claude_plugin_zip: true
 release:
   github:
     optional: false
@@ -459,6 +472,7 @@ release:
     - plugin_zip_when_enabled
     - checksums
     - delivery_manifest
+    - claude_plugin_zip_when_enabled
     policy: src/runtime-policy/github-release-policy.md
     model: MIGRATION.md
     enabled: true
@@ -491,7 +505,8 @@ artifacts:
       requirement: required
       persistence: persistent
       multiplicity: many
-      description: En eller flera runtime-specifika distributioner byggda från samma canonical projekt.
+      description: En eller flera runtime-specifika distributioner byggda från samma
+        canonical projekt.
     validation_report:
       kind: report
       format: structured
@@ -522,6 +537,7 @@ artifacts:
     validation_report: validation_report
     parity_report: parity_report
     checksums: checksums
+    claude_plugin_zip: runtime_package
 workspace_state:
   contract_version: 1
   schema: schemas/workspace-state-contract.schema.json
@@ -531,7 +547,8 @@ workspace_state:
     portable: true
     separate_from_assistant: true
     artifact: project_package
-    description: GPT-projektet som användaren utvecklar är ett portabelt workspace separat från GPT Byggarens runtimepaket.
+    description: GPT-projektet som användaren utvecklar är ett portabelt workspace
+      separat från GPT Byggarens runtimepaket.
   state:
     requirement: required
     persistence: required
@@ -539,7 +556,8 @@ workspace_state:
     format: yaml
     path: project-status.yaml
     conversation_fallback: false
-    description: Projektets maskinläsbara status är auktoritativ och ska göra fortsatt arbete oberoende av tidigare chatthistorik.
+    description: Projektets maskinläsbara status är auktoritativ och ska göra fortsatt
+      arbete oberoende av tidigare chatthistorik.
   runtime_preferences:
     chat: conversation_or_file
     agent: workspace_file
@@ -738,6 +756,7 @@ runtime_parity:
   - claude_skills
   - opencode
   - openai_plugin
+  - claude_plugin
   compared_categories:
   - behavior
   - capability
@@ -786,6 +805,7 @@ build_system:
   - claude_skills
   - opencode
   - plugin
+  - claude_plugin
   runtime_targets:
     chat:
       runtime_id: chatgpt_chat
@@ -817,6 +837,12 @@ build_system:
       builder: plugin
       artifact_type: plugin_zip
       filename_pattern: <project-id>-plugin-<version>.zip
+    claude_plugin:
+      builder: claude_plugin
+      runtime_key: claude_plugin
+      runtime_id: claude_plugin
+      artifact_type: claude_plugin_zip
+      filename_pattern: <project-id>-claude-plugin-<version>.zip
   output_root: dist
   working_root: build
   deterministic_zip: true
@@ -828,6 +854,7 @@ build_system:
   - .git/**
   - '**/__pycache__/**'
   - '**/.pytest_cache/**'
+  runtime_target_contract: 2
 direct_build:
   model: MIGRATION.md
   policy: src/runtime-policy/direct-build-policy.md
@@ -844,6 +871,7 @@ direct_build:
   - plugin_zip_when_enabled
   - checksums
   - delivery_manifest
+  - claude_plugin_zip_when_enabled
   validate_before_delivery: true
 ci:
   workflow: .github/workflows/ci.yml

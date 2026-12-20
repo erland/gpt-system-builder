@@ -12,11 +12,12 @@ Utvecklingsplan: `docs/development-plan.md`.
 
 ## Runtime-distributioner
 
-Fem aktiva runtime-distributioner byggs från samma canonical kontrakt:
+Sex aktiva runtime-distributioner byggs från samma canonical kontrakt:
 
 - **Chat ZIP**
-- **Custom GPT**
-- **Claude Projects** – explicit reduced parity
+- **Claude Projects** – hostberoende, reducerad paritet
+- **Claude Skills** – portabla skills
+- **Claude Plugin** – åtta skills, hostberoende exekvering; installation inte verifierad
 - **OpenCode**
 - **OpenAI Plugin** – skills-first och host-dependent/reduced parity
 
@@ -47,14 +48,15 @@ Se `docs/github-pages-profile.md`.
 Lokal full CI:
 
 ```bash
-bash scripts/ci-project.sh
+bash scripts/ci-migrated.sh
 ```
 
 Bygg alla distributioner:
 
 ```bash
-python3 scripts/build_all_distributions.py --output-dir dist --version dev
-python3 scripts/validate_all_distributions.py --manifest dist/distribution-build-manifest.json
+python3 scripts/build_distributions.py --version "$(cat VERSION)"
+python3 scripts/validate_distributions.py
+python3 scripts/validate_generated_delivery.py --project-root . --dist-dir dist --version "$(cat VERSION)" --require-current-targets
 ```
 
 ## Dokumentation
@@ -73,17 +75,20 @@ README är projektets översikt. Detaljer finns i canonical dokumentation, bland
 
 Git-taggen är canonical versionskälla för System Builders releaseartefakter. Exempelvis ger taggen `v1.3.0` artifactversion `1.3.0`.
 
-Release-workflowet kör full CI, bygger och validerar alla fem runtime-distributionerna, kör instruction-adherence/runtime-parity och skapar checksummor samt release metadata.
+Release-workflowet kör den kanoniska CI-pipelinen och bygger/validerar alla sex runtime-distributioner samt projekt-ZIP, checksummor och leveransmanifest. Strukturvalidering bevisar inte funktionell hostparitet.
 
 En release innehåller:
 
 - `system-builder-chat-<version>.zip`
-- `system-builder-custom-gpt-<version>.zip`
-- `system-builder-claude-projects-<version>.zip`
+- `system-builder-project-<version>.zip`
+- `system-builder-claude-project-<version>.zip`
+- `system-builder-claude-skills-<version>.zip`
+- `system-builder-claude-plugin-<version>.zip`
 - `system-builder-opencode-<version>.zip`
 - `system-builder-plugin-<version>.zip`
 - `SHA256SUMS.txt`
-- `release-metadata.yaml`
-- `distribution-build-manifest.json`
+- `DELIVERY-MANIFEST.json`
 
 Aktuell canonical version finns i `VERSION`.
+
+Byggmotorn är installerad från GPT Byggaren **1.7.0**; System Builders egen version styrs av `VERSION` respektive release-taggen. Custom GPT är historiskt och byggs inte. Se `MIGRATION.md` för verifieringsomfattning och kvarstående hostkontroller.

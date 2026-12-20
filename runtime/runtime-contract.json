@@ -327,7 +327,7 @@
       "target": "equivalent"
     },
     "custom_gpt": {
-      "status": "implemented",
+      "status": "historical",
       "target": "equivalent_with_platform_constraints"
     },
     "claude_projects": {
@@ -342,6 +342,16 @@
       "status": "implemented",
       "target": "reduced",
       "host_dependency": "filesystem/code-execution/persistent-state and repository capability when source mode requires it"
+    },
+    "claude_skills": {
+      "status": "implemented",
+      "target": "reduced",
+      "host_dependency": "portable skills; host execution and state unverified"
+    },
+    "claude_plugin": {
+      "status": "implemented",
+      "target": "reduced",
+      "host_dependency": "host installation, execution, permissions and workspace/state unverified"
     }
   }
 }
