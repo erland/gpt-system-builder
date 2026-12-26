@@ -20,18 +20,13 @@ GPT:n ska kunna:
 - stödja deployment- och paketeringsmönster,
 - skapa installations-, konfigurations- och driftdokumentation,
 - hålla maskinläsbar status och spårbarhet i YAML,
-- bygga både Chat ZIP och Custom GPT från samma canonical kontrakt.
+- bygga sex aktiva runtime-distributioner från samma canonical kontrakt.
 
 ## 2. Grundläggande designbeslut
 
 ### 2.1 Runtime
 
-Bygg båda distributionerna:
-
-- Chat ZIP
-- Custom GPT
-
-Båda ska härledas från samma canonical beteende- och capability-kontrakt.
+Bygg Chat ZIP, Claude Projects, Claude Skills, Claude Plugin, OpenCode och OpenAI Plugin från samma canonical beteende- och capability-kontrakt. Custom GPT är ett historiskt byggmål. Claude Plugin har dessutom ett genererat start-skill för routing till projektets domänskills.
 
 ### 2.2 Arbetslägen
 
@@ -1974,3 +1969,7 @@ Minst:
 ## SB-76 – GPT Byggaren 1.7.0 och Claude Plugin
 
 Migrera distributionskontraktet utan ändring av System Builders canonical beteende. Bygg och verifiera alla sex aktiva paket och komplett projekt-ZIP, synkronisera runtime-registry och CI, behåll äldre projektspecifika verifierare som historik. Lokal strukturell verifiering är genomförd; GitHub CI och Claude-hosttest återstår innan releasebeslut.
+
+## SB-77 – Uppgradering till GPT Byggaren 1.7.1
+
+Uppgradera originalmotorn, behåll sex aktiva mål och åtta canonical skills. Kontrollera att Claude Plugin får exakt ett extra start-skill, att routingkommandon, manifest och runtime-kontrakt är konsistenta och att start endast finns i Claude Plugin. Kör full migrerad CI inklusive kanonisk lint och paketverifiering. System Builder 1.6.1 är föreslagen releaseversion; värdmiljöacceptans och GitHub CI kvarstår.

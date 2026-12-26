@@ -2,14 +2,14 @@
 
 ## Aktuellt steg
 
-**SB-76 – GPT Byggaren 1.7.0 och Claude Plugin.**
+**SB-77 – GPT Byggaren 1.7.1 och Claude Plugin-startskill.**
 
-System Builder har versionsförslag 1.6.0 (tidigare 1.5.0). Motorns version är separat: 1.7.0. Canonical beteende, åtta skills och domänkontrakt är bevarade.
+System Builders föreslagna version är 1.6.1 (tidigare 1.6.0). Byggmotorn är 1.7.1. Canonical beteende, åtta domänskills och domänkontrakt är bevarade. Claude Plugin får ett nionde, genererat skill: `/system-builder:start`.
 
 Sex aktiva runtime-distributioner: Chat ZIP, Claude Projects, Claude Skills, Claude Plugin, OpenCode och OpenAI Plugin. Custom GPT är historiskt.
 
-Lokalt bygg och validering för samtliga sex runtime-paket och projekt-ZIP, kanonisk lint, Skill-resursparitet, kontrakt och två E2E-scenarier samt 18 enhetstester har passerat. Ingen funktionell hostparitet eller installation i Claude har verifierats.
+Lokala kontroller: originalmotorns självtest, full migrerad CI, kanonisk lint, sex runtimepaket och projekt-ZIP, Skill-resursparitet, start-routingstruktur, kontrakt, E2E-scenarier och enhetstester. Ingen funktionell hostparitet eller installation i Claude har verifierats.
 
 ## Nästa åtgärd
 
-Granska migrations-PR och GitHub CI, installera Claude Plugin och provkör ett representativt CREATE-/CHANGE-flöde innan release. Se `MIGRATION.md`.
+Granska migrations-PR och GitHub CI; installera Claude Plugin och provkör start-routing med ett representativt CREATE-/CHANGE-flöde innan release. Se `MIGRATION.md`.
