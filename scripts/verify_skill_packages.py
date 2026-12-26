@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regression checks for modular Chat and Plugin resource packaging."""
 from collections import Counter
+import json
+import re
 from pathlib import Path
 from zipfile import ZipFile
 import sys
@@ -23,6 +25,28 @@ for package in (plugin, root / "dist" / f"system-builder-claude-plugin-{version}
         manifest = ".claude-plugin/plugin.json" if package != plugin else "plugin.json"
         assert manifest in members
         assert len(members) == len(archive.namelist())
+        expected_skills = set(skills)
+        if package != plugin:
+            expected_skills.add("start")
+            router = archive.read("skills/start/SKILL.md").decode("utf-8")
+            metadata = yaml.safe_load(router.split("---", 2)[1])
+            assert metadata["name"] == "start"
+            assert metadata["disable-model-invocation"] is True
+            assert metadata["metadata"]["source"] == "generated-claude-plugin-router"
+            routes = re.findall(r"(?m)^- `/system-builder:([^`]+)`:", router)
+            assert len(routes) == len(skills) and set(routes) == set(skills), routes
+            assert "$ARGUMENTS" in router
+            assert "native Skill mechanism" in router
+            assert "Do not invoke this start skill again" in router
+            assert "/system-builder:start" in archive.read("README.md").decode("utf-8")
+            assert {n for n in members if n.startswith("skills/start/") and not n.endswith("/")} == {"skills/start/SKILL.md"}
+            manifest_skills = json.loads(archive.read("MANIFEST.json"))["skills"]
+            contract_skills = json.loads(archive.read("runtime-contract.json"))["adapter"]["skills"]
+            assert manifest_skills == contract_skills
+            assert manifest_skills[0] == "start"
+            assert len(manifest_skills) == len(expected_skills) and set(manifest_skills) == expected_skills
+        actual_skills = {n.split("/")[1] for n in members if n.startswith("skills/") and n.endswith("/SKILL.md")}
+        assert actual_skills == expected_skills, (package, actual_skills, expected_skills)
         scripts = Counter()
         for name, definition in skills.items():
             base = f"skills/{name}/"
@@ -55,4 +79,7 @@ with ZipFile(chat) as archive:
         assert "## Canonical behavior" in text, name
         assert len(text) > 200, name
     assert "assistant/instructions.md" in members
-print("PASS: modular Chat and scoped Plugin resources")
+for runtime in ("chat", "claude-project", "claude-skills", "opencode"):
+    with ZipFile(root / "dist" / f"system-builder-{runtime}-{version}.zip") as archive:
+        assert not any(n.endswith("skills/start/SKILL.md") for n in archive.namelist()), runtime
+print("PASS: modular Chat, scoped Plugin resources and Claude-only start router")

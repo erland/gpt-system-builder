@@ -9,6 +9,13 @@ import argparse
 import shutil
 from pathlib import Path
 
+# Also support direct importlib loading by diagnostics and tests.
+import sys
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+from lib.project_model import required_runtime_targets
+
 ENGINE_FILES = (
     "scripts/build_distributions.py",
     "scripts/lib/project_model.py",
@@ -17,12 +24,11 @@ ENGINE_FILES = (
     "scripts/lib/project_resource_audit.py",
     "scripts/validate_distributions.py",
     "scripts/validate_portable_skills.py",
+    "scripts/validate_generated_delivery.py",
 )
-REQUIRED_BUILDERS = {"chat": "chat", "plugin": "plugin", "claude_project": "claude", "claude_skills": "claude_skills", "opencode": "opencode"}
-REQUIRED_TARGETS = set(REQUIRED_BUILDERS)
 
 
-def install(source: Path, project: Path) -> list[str]:
+def install(source: Path, project: Path, *, require_current: bool = False) -> list[str]:
     if source.resolve() == project.resolve():
         raise ValueError("Source and destination must be different")
     if not (project / "gpt-project.yaml").is_file():
@@ -43,31 +49,39 @@ def install(source: Path, project: Path) -> list[str]:
             "build_system.runtime_targets must be a mapping, not a list; "
             "generate complete target objects from the canonical project contract"
         )
-    missing = REQUIRED_TARGETS - set(targets)
+    definitions = required_runtime_targets(cfg, require_current=require_current)
+    required_builders = {target: definition["builder"] for target, definition in definitions.items()}
+    missing = set(required_builders) - set(targets)
     if missing:
         raise ValueError("Missing platform-specific runtime targets: " + ", ".join(sorted(missing)))
     required_fields = ("builder", "runtime_key", "runtime_id", "artifact_type", "filename_pattern")
-    for target, expected in REQUIRED_BUILDERS.items():
+    for target, expected in required_builders.items():
         item = targets[target]
         if not isinstance(item, dict):
             raise ValueError(f"runtime_targets.{target} must be a mapping")
         if item.get("builder") != expected:
             raise ValueError(f"Incorrect builder for {target}: expected {expected}")
+        if require_current or build_system.get("runtime_target_contract") == 2:
+            if any(item.get(field) != value for field, value in definitions[target].items()):
+                raise ValueError(f"Incorrect canonical target definition: {target}")
         missing_fields = [field for field in required_fields if not item.get(field)]
         if missing_fields:
             raise ValueError(f"runtime_targets.{target} missing: {', '.join(missing_fields)}")
     configured = build_system.get("targets")
-    if not isinstance(configured, list) or set(configured) != REQUIRED_TARGETS | {"project"}:
-        raise ValueError("New projects must select project plus all five canonical runtime targets")
+    if not isinstance(configured, list) or set(configured) != set(required_builders) | {"project"}:
+        raise ValueError("New projects must select project plus all canonical runtime targets")
     runtime = cfg.get("runtime")
-    required_runtime = ("chat_zip", "plugin", "claude", "opencode", "custom_gpt")
+    required_runtime = {target["runtime_key"] for target in definitions.values()} | {"custom_gpt"}
     if not isinstance(runtime, dict):
         raise ValueError("Missing runtime configuration mapping")
-    for key in required_runtime:
+    for key in sorted(required_runtime):
         if not isinstance(runtime.get(key), dict):
             raise ValueError(f"Missing runtime.{key} configuration mapping")
     if runtime.get("custom_gpt", {}).get("enabled") is not False:
         raise ValueError("Custom GPT is retired and must be disabled")
+    if require_current or build_system.get("runtime_target_contract") == 2:
+        if runtime["claude_plugin"].get("enabled") is not True or cfg.get("build", {}).get("build_claude_plugin_zip") is not True:
+            raise ValueError("Current project requires enabled Claude Plugin and build_claude_plugin_zip")
     # A generated project must not inherit Builder-only profile paths unless
     # its own reference profile definitions are present.
     profiles = cfg.get("reference_profiles")
@@ -99,10 +113,12 @@ def install(source: Path, project: Path) -> list[str]:
     files_to_install = tuple(dict.fromkeys((*ENGINE_FILES, *declared_scripts)))
     template = cfg.get("runtime", {}).get("chat_zip", {}).get("start_here_template")
     declared_templates = [template] if template else []
-    for runtime in ("plugin", "claude", "opencode"):
+    for runtime in ("plugin", "claude", "claude_plugin", "opencode"):
         templates = cfg.get("runtime", {}).get(runtime, {}).get("templates", {})
         if isinstance(templates, dict):
             declared_templates.extend(value for value in templates.values() if isinstance(value, str))
+    if "claude_plugin" in definitions and not cfg["runtime"]["claude_plugin"].get("templates", {}).get("readme"):
+        declared_templates.append("templates/README.claude-plugin.md.tpl")
     files_to_install = tuple(dict.fromkeys((*files_to_install, *declared_templates)))
     for relative in files_to_install:
         relative_path = Path(relative)
@@ -111,7 +127,7 @@ def install(source: Path, project: Path) -> list[str]:
         if not (source / relative).is_file() and not (project / relative).is_file():
             raise FileNotFoundError(source / relative)
     copied = []
-    for target, expected in REQUIRED_BUILDERS.items():
+    for target, expected in required_builders.items():
         if targets[target].get("builder") != expected:
             raise ValueError(f"Incorrect builder for {target}: expected {expected}")
     for relative in files_to_install:
@@ -135,8 +151,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--project-root", type=Path, required=True)
+    parser.add_argument("--require-current-targets", action="store_true")
     args = parser.parse_args()
-    for name in install(args.source, args.project_root):
+    for name in install(args.source, args.project_root, require_current=args.require_current_targets):
         print("Installed", name)
 
 

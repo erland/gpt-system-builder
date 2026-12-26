@@ -166,7 +166,7 @@ Kärninstruktionen finns i `runtime/canonical-instructions.md` och dess direkta 
 
 ## Chat ZIP-runtime
 
-Alla sex aktiva distributioner byggs med `scripts/build_distributions.py` och valideras med `scripts/validate_distributions.py` från GPT Byggaren 1.7.0.
+Alla sex aktiva distributioner byggs med `scripts/build_distributions.py` och valideras med `scripts/validate_distributions.py` från GPT Byggaren 1.7.1. Claude Plugin får ett genererat `start`-skill som routar till de åtta befintliga domänskillsen; canonical källor och övriga distributioner får inget extra skill.
 
 ## Historisk Custom GPT-kompilering
 

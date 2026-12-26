@@ -17,9 +17,11 @@ Sex aktiva runtime-distributioner byggs från samma canonical kontrakt:
 - **Chat ZIP**
 - **Claude Projects** – hostberoende, reducerad paritet
 - **Claude Skills** – portabla skills
-- **Claude Plugin** – åtta skills, hostberoende exekvering; installation inte verifierad
+- **Claude Plugin** – åtta domänskills och genererat start-skill (`/system-builder:start`); hostberoende exekvering, installation inte verifierad
 - **OpenCode**
 - **OpenAI Plugin** – skills-first och host-dependent/reduced parity
+
+I Claude kan du använda `/system-builder:start <uppgift>` för att välja rätt skill utifrån uppgiften. De åtta direkta kommandona finns kvar, exempelvis `/system-builder:change`. Start-skillet genereras enbart för Claude Plugin.
 
 Plugin-distributionen bevarar canonical System Builder-beteende men förutsätter att hosten tillhandahåller nödvändiga capabilities, bland annat filesystem read/write, code execution, persistent workspace/state och GitHub/repository-stöd när GitHub source mode används. Saknas en required capability ska operationen blockeras eller degraderas ärligt; verifiering får aldrig simuleras.
 
@@ -91,4 +93,4 @@ En release innehåller:
 
 Aktuell canonical version finns i `VERSION`.
 
-Byggmotorn är installerad från GPT Byggaren **1.7.0**; System Builders egen version styrs av `VERSION` respektive release-taggen. Custom GPT är historiskt och byggs inte. Se `MIGRATION.md` för verifieringsomfattning och kvarstående hostkontroller.
+Byggmotorn är installerad från GPT Byggaren **1.7.1**; System Builders egen version styrs av `VERSION` respektive release-taggen. Custom GPT är historiskt och byggs inte. Se `MIGRATION.md` för verifieringsomfattning och kvarstående hostkontroller.

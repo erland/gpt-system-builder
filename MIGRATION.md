@@ -26,3 +26,14 @@ Distribution targets now come exclusively from `gpt-project.yaml#build_system.ta
 Motorns migrationsrapport klassade projektspecifik Engine som granskningskrävande: de sex deklarerade skripten är generisk GPT-projektverktygskod, med verkliga workspace- och Python-beroenden. De bevaras som deklarerade Skill-resurser; ingen ny separat System Builder Engine aktiveras utan verifierat självtest och hostbehov.
 
 Lokal gate: kanonisk lint före bygge, befintliga kontrakt- och E2E-kontroller, leveransvalidering för alla sex runtimes och projekt-ZIP, 18 enhetstester. Ingen release har publicerats.
+
+## Migrering till GPT Byggaren 1.7.1 – System Builder 1.6.1
+
+- [x] Inventering: GitHub main `23cb209b8f348552f8648d59c1cb2f5c13209947`, 446 källfiler kontrollerade mot Git blob-SHA.
+- [x] Projektmodell: sex befintliga aktiva runtime-mål och åtta canonical skills oförändrade.
+- [x] Motor: bifogad originalengine 1.7.1, alla 135 manifesthashar och kanoniskt självtest godkända. Originalinstalleraren uppdaterad även i källprojektet; övriga projektspecifika och historiska kontroller bevarade.
+- [x] Distributioner: sex runtime-ZIP och projekt-ZIP, kanonisk lint och validering. Claude Plugin har ett genererat nionde skill, `start`, och oförändrade åtta domänskills. Regression kontrollerar routing, manifest, scope och övriga pakets skilluppsättningar.
+- [x] Dokumentation och filhygien: aktuell README, PROJECT, STATUS, plan och version; historiska bygg-/releasevalidators bevarade för spårbarhet, inte aktiva ersättningar för CI. Inga canonical källor ändrade eller filer raderade.
+- [ ] Slutverifiering: GitHub CI och faktisk Claude-hostacceptans (installation, start-routing, exekvering och funktionell paritet). Ingen release publicerad.
+
+Ingen separat System Builder Engine aktiveras: den säkra migrationen markerar de befintliga skripten som granskningskrävande (ingen separat verifierad Engine-selftest). Befintliga explicita Skill-resurser bevaras. Projektets releaseversion 1.6.1 skiljs från motorversion 1.7.1.
